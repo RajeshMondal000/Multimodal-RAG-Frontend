@@ -2,8 +2,7 @@
 
 A modern React frontend for the **Multimodal Retrieval-Augmented Generation (RAG) Assistant**. It provides an intuitive interface for uploading documents, managing conversations, and interacting with the AI-powered backend.
 
-https://multimodal-rag.pages.dev/
-## (Free tier Qdrant Cloud clusters automatically suspend after 1 week of complete inactivity.)
+https://multimodal-rag.pages.dev/  - (Free tier Qdrant Cloud clusters automatically suspend after 1 week of complete inactivity.)
 
 ## Features
 
