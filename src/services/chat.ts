@@ -31,6 +31,9 @@ export async function sendMessage(
             question,
             documentId,
             useGeneralKnowledge,
+        },
+        {
+            timeout: 180000,
         }
     );
 

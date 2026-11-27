@@ -6,9 +6,74 @@ import {
 } from "lucide-react";
 
 import { useSettings } from "../../contexts/SettingsContext";
+import { useServiceHealth } from "../../hooks/useServiceHealth";
+import type { ConnectionStatus } from "../../services/healthService";
 
 interface HeaderProps {
     onMenuClick?: () => void;
+}
+
+function ServicePill({
+    name,
+    status,
+}: {
+    name: string;
+    status: ConnectionStatus;
+}) {
+    const styles: Record<
+        ConnectionStatus,
+        { dot: string; text: string }
+    > = {
+        checking: {
+            dot: "bg-amber-400 animate-pulse",
+            text: "Checking...",
+        },
+        connected: {
+            dot: "bg-emerald-400",
+            text: "Connected",
+        },
+        degraded: {
+            dot: "bg-amber-400",
+            text: "Partial",
+        },
+        unavailable: {
+            dot: "bg-red-400",
+            text: "Unavailable",
+        },
+        unknown: {
+            dot: "bg-slate-500",
+            text: "Unknown",
+        },
+    };
+
+    const style = styles[status];
+
+    return (
+        <div
+            title={`${name}: ${style.text}`}
+            className="flex items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.025] px-3 py-2"
+        >
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${style.dot}`} />
+
+            <span className="text-[11px] font-medium text-slate-300">
+                {name}
+            </span>
+
+            <span
+                className={`text-[10px] ${
+                    status === "connected"
+                        ? "text-emerald-400"
+                        : status === "unavailable"
+                            ? "text-red-400"
+                            : status === "degraded"
+                                ? "text-amber-400"
+                                : "text-slate-500"
+                }`}
+            >
+                {style.text}
+            </span>
+        </div>
+    );
 }
 
 export default function Header({ onMenuClick }: HeaderProps) {
@@ -17,9 +82,12 @@ export default function Header({ onMenuClick }: HeaderProps) {
         setUseGeneralKnowledge,
     } = useSettings();
 
+    const { health } = useServiceHealth();
+
     return (
         <header className="relative z-20 flex h-[72px] shrink-0 items-center justify-between border-b border-white/[0.07] bg-[#0c1322]/95 px-4 backdrop-blur-xl sm:px-6">
 
+            {/* Brand */}
             <div className="flex min-w-0 items-center gap-3">
 
                 <button
@@ -31,7 +99,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                     <PanelLeft size={19} />
                 </button>
 
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-400/20 bg-gradient-to-br from-indigo-500/25 to-violet-500/10 text-indigo-300 shadow-lg shadow-indigo-950/20">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-400/20 bg-indigo-500/10 text-indigo-300">
                     <BrainCircuit size={22} />
                 </div>
 
@@ -50,16 +118,22 @@ export default function Header({ onMenuClick }: HeaderProps) {
 
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+            {/* Service Status + Settings */}
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-4">
 
-                <div className="hidden items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.025] px-3 py-1.5 sm:flex">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <div className="hidden items-center gap-2 md:flex">
+                    <ServicePill
+                        name="Qdrant"
+                        status={health.qdrant}
+                    />
 
-                    <span className="text-[11px] font-medium text-slate-400">
-                        AI Workspace
-                    </span>
+                    <ServicePill
+                        name="Gemini"
+                        status={health.gemini}
+                    />
                 </div>
 
+                {/* General knowledge */}
                 <div className="flex items-center gap-2.5 border-l border-white/[0.08] pl-3 sm:pl-4">
 
                     <div className="hidden text-right sm:block">
@@ -73,10 +147,6 @@ export default function Header({ onMenuClick }: HeaderProps) {
                                 : "Document context only"}
                         </p>
                     </div>
-
-                    <span className="text-xs font-medium text-slate-400 sm:hidden">
-                        {useGeneralKnowledge ? "General AI" : "Doc only"}
-                    </span>
 
                     <button
                         type="button"
@@ -108,6 +178,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                 </div>
 
             </div>
+
         </header>
     );
 }
