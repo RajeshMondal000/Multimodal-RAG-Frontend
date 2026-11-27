@@ -1,3 +1,4 @@
+
 import ChatMessage from "./ChatMessage";
 import TypingIndicator from "./TypingIndicator";
 
@@ -11,19 +12,20 @@ interface Props {
     isLoading?: boolean;
 }
 
-// 1. Destructure `isLoading` from props
-export default function ChatMessages({ messages, isLoading }: Props) {
+export default function ChatMessages({
+    messages,
+    isLoading,
+}: Props) {
     return (
-        <div className="space-y-4">
+        <div className="space-y-8">
             {messages.map((message, index) => (
                 <ChatMessage
-                    key={index}
+                    key={`${index}-${message.role}`}
                     role={message.role}
                     content={message.content}
                 />
             ))}
 
-            {/* 2. Render TypingIndicator when isLoading is true */}
             {isLoading && <TypingIndicator />}
         </div>
     );

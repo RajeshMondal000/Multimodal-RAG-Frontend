@@ -1,6 +1,10 @@
-import { MessageSquare } from "lucide-react";
-import { Trash2 } from "lucide-react";
-import { type ChatSession } from "../../types/chat";
+
+import {
+    MessageSquare,
+    Trash2,
+} from "lucide-react";
+
+import type { ChatSession } from "../../types/chat";
 
 interface Props {
     chat: ChatSession;
@@ -9,54 +13,61 @@ interface Props {
     onDelete: () => void;
 }
 
-export default function ChatHistoryItem({ chat, selected, onClick, onDelete }: Props) {
+export default function ChatHistoryItem({
+    chat,
+    selected,
+    onClick,
+    onDelete,
+}: Props) {
     return (
-        <div className="flex gap-2">
+        <div
+            className={`group flex items-center gap-1 rounded-xl border p-1 transition-all ${
+                selected
+                    ? "border-indigo-400/15 bg-indigo-500/[0.09]"
+                    : "border-transparent hover:border-white/[0.06] hover:bg-white/[0.035]"
+            }`}
+        >
             <button
+                type="button"
                 onClick={onClick}
-                className={`w-full cursor-pointer text-left transition-all duration-200 rounded-full px-4 py-3 border
-                ${selected
-                        ? "bg-neutral-800 border-neutral-700 text-white"
-                        : "bg-transparent border-transparent text-neutral-300 hover:bg-neutral-800/50"
-                    }`}
+                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-2.5 text-left"
             >
-                <div className="flex items-center gap-2">
-                    <MessageSquare size={16} className="text-neutral-400"/>
+                <MessageSquare
+                    size={15}
+                    className={`shrink-0 ${
+                        selected ? "text-indigo-300" : "text-slate-500"
+                    }`}
+                />
 
-                    <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">
-                            {chat.title}
-                        </p>
+                <div className="min-w-0 flex-1">
+                    <p
+                        className={`truncate text-xs font-medium ${
+                            selected ? "text-indigo-100" : "text-slate-400"
+                        }`}
+                    >
+                        {chat.title}
+                    </p>
 
-                        <p className="text-xs text-neutral-400">
-                            {chat.messages.length} messages
-                        </p>
-                    </div>
+                    <p className="mt-1 text-[10px] text-slate-600">
+                        {chat.messages.length} messages
+                    </p>
                 </div>
+
             </button>
 
             <button
-        onClick={(e) => {
-
-            e.stopPropagation();
-
-            if (
-                window.confirm(
-                    `Delete "${chat.title}"?`
-                )
-            ) {
-
-                onDelete();
-
-            }
-
-        }}
-        className="
-            rounded-full p-2 text-neutral-400 hover:bg-red-500/10 hover:text-red-400 transition-colors
-        "
-    >
-        <Trash2 size={16}/>
-    </button>
+                type="button"
+                onClick={() => {
+                    if (window.confirm(`Delete "${chat.title}"?`)) {
+                        onDelete();
+                    }
+                }}
+                aria-label={`Delete conversation ${chat.title}`}
+                title="Delete conversation"
+                className="mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-600 opacity-0 transition-all hover:bg-red-500/10 hover:text-red-400 group-hover:opacity-100 focus:opacity-100"
+            >
+                <Trash2 size={13} />
+            </button>
         </div>
     );
 }

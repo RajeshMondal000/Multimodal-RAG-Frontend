@@ -1,3 +1,4 @@
+
 import { Upload } from "lucide-react";
 
 interface UploadButtonProps {
@@ -9,30 +10,12 @@ export default function UploadButton({
 }: UploadButtonProps) {
     return (
         <button
+            type="button"
             onClick={onClick}
-            className="
-                flex
-        w-full
-        items-center
-        justify-center
-        gap-2
-        rounded-full
-        bg-neutral-800
-        border
-        border-neutral-700/50
-        px-4
-        py-2.5
-        text-sm
-        font-medium
-        text-neutral-200
-        transition-colors
-        hover:bg-neutral-700
-        hover:text-white
-            "
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-400/20 bg-indigo-500/10 px-4 py-3 text-sm font-semibold text-indigo-200 transition-all hover:border-indigo-400/40 hover:bg-indigo-500/15"
         >
-            <Upload size={18} />
-
-            Upload Files
+            <Upload size={17} />
+            Add documents
         </button>
     );
 }

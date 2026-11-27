@@ -1,18 +1,28 @@
+
+import { useState } from "react";
+
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 import ChatWindow from "../chat/ChatWindow";
 
 export default function AppLayout() {
+    const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
     return (
-        <div className="flex h-screen flex-col bg-neutral-950 text-neutral-200">
+        <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#080d18] text-slate-200">
 
-            <Header />
+            <Header
+                onMenuClick={() => setMobileSidebarOpen(true)}
+            />
 
-            <main className="flex flex-1 overflow-hidden">
+            <main className="relative flex min-h-0 flex-1 overflow-hidden">
 
-                <Sidebar />
+                <Sidebar
+                    mobileOpen={mobileSidebarOpen}
+                    onClose={() => setMobileSidebarOpen(false)}
+                />
 
-                <section className="flex flex-1">
+                <section className="flex min-w-0 flex-1 overflow-hidden bg-[#0a1020]">
                     <ChatWindow />
                 </section>
 

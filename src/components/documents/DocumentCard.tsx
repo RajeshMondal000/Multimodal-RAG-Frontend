@@ -1,10 +1,11 @@
+
 import {
     FileSpreadsheet,
     FileText,
-    Image,
+    Image as ImageIcon,
     Trash2,
+    Check,
 } from "lucide-react";
-
 
 import type { Document } from "../../types/document";
 
@@ -19,91 +20,85 @@ export default function DocumentCard({
     onClick,
     onDelete,
 }: Props) {
+    const extension = document.name.split(".").pop()?.toLowerCase() ?? "";
 
-    const icon = (() => {
+    const isSpreadsheet = ["xlsx", "csv"].includes(extension);
+    const isImage = document.type === "image";
 
-        switch (document.type) {
-
-            case "xlsx":
-            case "csv":
-                return <FileSpreadsheet size={18} />;
-
-            case "image":
-                return <Image size={18} />;
-
-            default:
-                return <FileText size={18} />;
-
-        }
-
-    })();
+    const Icon = isSpreadsheet
+        ? FileSpreadsheet
+        : isImage
+            ? ImageIcon
+            : FileText;
 
     return (
-
         <div
-            onClick={onClick}
-            className={`
-                cursor-pointer
-                rounded-xl
-                border
-                p-3
-                transition
-
-                ${document.selected
-                    ? "border-neutral-700 bg-neutral-800 text-white"
-                    : "border-neutral-800/80 bg-neutral-900/50 hover:bg-neutral-800/60 text-neutral-300"
-                }
-            `}
+            className={`group relative flex items-center gap-2 rounded-xl border p-2 transition-all ${
+                document.selected
+                    ? "border-indigo-400/25 bg-indigo-500/[0.09] shadow-lg shadow-indigo-950/10"
+                    : "border-transparent bg-white/[0.02] hover:border-white/[0.07] hover:bg-white/[0.045]"
+            }`}
         >
 
-            <div className="flex items-center justify-between">
-
-                <div className="flex min-w-0 items-center gap-2">
-
-                    {icon}
-
-                    <p className="truncate text-sm font-medium">
-
-                        {document.name}
-
-                    </p>
-
+            <button
+                type="button"
+                onClick={onClick}
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left"
+            >
+                <div
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                        document.selected
+                            ? "bg-indigo-500/20 text-indigo-300"
+                            : "bg-white/[0.045] text-slate-400"
+                    }`}
+                >
+                    <Icon size={17} />
                 </div>
 
-                <button
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onDelete();
-                    }}
-                    className="
-            rounded-md
-            p-1
-            text-slate-400
-            transition
-            hover:bg-red-500/10
-            hover:text-red-500
-        "
-                    title="Delete document"
-                >
-                    <Trash2 size={16} />
-                </button>
+                <div className="min-w-0 flex-1">
+                    <p
+                        className={`truncate text-xs font-medium ${
+                            document.selected ? "text-indigo-100" : "text-slate-300"
+                        }`}
+                        title={document.name}
+                    >
+                        {document.name}
+                    </p>
 
-            </div>
+                    <div className="mt-1 flex items-center gap-2">
+                        <span className="text-[10px] uppercase text-slate-600">
+                            {extension || "file"}
+                        </span>
 
-            <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
+                        <span className="h-0.5 w-0.5 rounded-full bg-slate-600" />
 
-                <span>{document.uploadedAt}</span>
+                        <span className="text-[10px] text-slate-600">
+                            {document.uploadedAt}
+                        </span>
+                    </div>
+                </div>
 
-                <span>
+                {document.selected && (
+                    <Check
+                        size={15}
+                        className="mr-1 shrink-0 text-indigo-300"
+                    />
+                )}
+            </button>
 
-                    {document.status}
-
-                </span>
-
-            </div>
+            <button
+                type="button"
+                onClick={(event) => {
+                    event.stopPropagation();
+                    onDelete();
+                }}
+                title="Delete document"
+                aria-label={`Delete ${document.name}`}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-600 opacity-0 transition-all hover:bg-red-500/10 hover:text-red-400 group-hover:opacity-100 focus:opacity-100"
+            >
+                <Trash2 size={13} />
+            </button>
 
         </div>
-
     );
-
 }
