@@ -1,4 +1,6 @@
 
+/* eslint-disable react-refresh/only-export-components */
+
 import {
     createContext,
     useContext,
@@ -35,56 +37,69 @@ interface Props {
 export function DocumentProvider({ children }: Props) {
     const [documents, setDocuments] = useState<Document[]>([]);
     const [loading, setLoading] = useState(true);
+
     const [selectedDocumentId, setSelectedDocumentId] =
         useState<string | null>(null);
 
-    // Keeps the most recent selected ID available to asynchronous callbacks.
     const selectedIdRef = useRef<string | null>(null);
 
-    // Newly uploaded documents stay visible until the backend confirms them.
+    // Correctly typed pending document store.
     const pendingDocumentsRef = useRef<Map<string, Document>>(
-        new Map()
+        new Map<string, Document>()
     );
 
+    // Merge backend documents with locally pending uploads.
+    const mergeDocuments = useCallback(
+        (remoteDocuments: Document[]) => {
+            const remoteIds = new Set(
+                remoteDocuments.map((doc) => doc.id)
+            );
+
+            // Remove documents confirmed by the backend.
+            for (const id of remoteIds) {
+                pendingDocumentsRef.current.delete(id);
+            }
+
+            const pending = Array.from(
+                pendingDocumentsRef.current.values()
+            ).filter((doc) => !remoteIds.has(doc.id));
+
+            const merged = new Map<string, Document>();
+
+            pending.forEach((doc) => merged.set(doc.id, doc));
+
+            remoteDocuments.forEach((doc) =>
+                merged.set(doc.id, doc)
+            );
+
+            setDocuments(
+                Array.from(merged.values()).map((doc) => ({
+                    ...doc,
+                    selected: doc.id === selectedIdRef.current,
+                }))
+            );
+        },
+        []
+    );
+
+    // Manually refresh documents.
     const refresh = useCallback(async () => {
         setLoading(true);
 
         try {
             const remoteDocuments = await getDocuments();
 
-            const remoteIds = new Set(
-                remoteDocuments.map((doc) => doc.id)
-            );
-
-            // Remove optimistic entries once the backend returns them.
-            for (const id of remoteIds) {
-                pendingDocumentsRef.current.delete(id);
-            }
-
-            setDocuments(() => {
-                const pending = Array.from(
-                    pendingDocumentsRef.current.values()
-                ).filter((doc) => !remoteIds.has(doc.id));
-
-                const merged = new Map<string, Document>();
-
-                pending.forEach((doc) => merged.set(doc.id, doc));
-                remoteDocuments.forEach((doc) => merged.set(doc.id, doc));
-
-                return Array.from(merged.values()).map((doc) => ({
-                    ...doc,
-                    selected: doc.id === selectedIdRef.current,
-                }));
-            });
+            mergeDocuments(remoteDocuments);
         } catch (error) {
             console.error("[Documents] Refresh failed:", error);
             throw error;
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [mergeDocuments]);
 
-    function addDocument(document: Document) {
+    // Add newly uploaded documents immediately.
+    const addDocument = useCallback((document: Document) => {
         pendingDocumentsRef.current.set(document.id, document);
 
         setDocuments((previous) => [
@@ -94,10 +109,12 @@ export function DocumentProvider({ children }: Props) {
             },
             ...previous.filter((doc) => doc.id !== document.id),
         ]);
-    }
+    }, []);
 
-    function selectDocument(id: string) {
+    // Select a document.
+    const selectDocument = useCallback((id: string) => {
         selectedIdRef.current = id;
+
         setSelectedDocumentId(id);
 
         setDocuments((previous) =>
@@ -106,9 +123,10 @@ export function DocumentProvider({ children }: Props) {
                 selected: doc.id === id,
             }))
         );
-    }
+    }, []);
 
-    async function removeDocument(id: string) {
+    // Delete a document.
+    const removeDocument = useCallback(async (id: string) => {
         await deleteDocument(id);
 
         pendingDocumentsRef.current.delete(id);
@@ -121,16 +139,44 @@ export function DocumentProvider({ children }: Props) {
             selectedIdRef.current = null;
             setSelectedDocumentId(null);
         }
-    }
+    }, []);
 
+    // Initial document loading.
+    // Keep this separate from refresh to avoid synchronous
+    // state updates inside the initialization effect.
     useEffect(() => {
-        void refresh().catch(() => {
-            // Keep the current state and allow a later refresh.
-        });
-    }, [refresh]);
+        let active = true;
+
+        async function loadInitialDocuments() {
+            try {
+                const remoteDocuments = await getDocuments();
+
+                if (!active) return;
+
+                mergeDocuments(remoteDocuments);
+            } catch (error) {
+                console.error(
+                    "[Documents] Initial loading failed:",
+                    error
+                );
+            } finally {
+                if (active) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        void loadInitialDocuments();
+
+        return () => {
+            active = false;
+        };
+    }, [mergeDocuments]);
 
     const selectedDocument =
-        documents.find((doc) => doc.id === selectedDocumentId) ?? null;
+        documents.find(
+            (doc) => doc.id === selectedDocumentId
+        ) ?? null;
 
     return (
         <DocumentContext.Provider

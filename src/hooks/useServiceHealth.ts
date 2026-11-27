@@ -29,11 +29,6 @@ export function useServiceHealth() {
         useState<ServiceHealth>(initialState);
 
     const refresh = useCallback(async () => {
-        setHealth((previous) => ({
-            ...previous,
-            backend: "checking",
-        }));
-
         try {
             const response = await getServiceHealth();
 
@@ -45,14 +40,14 @@ export function useServiceHealth() {
                     : "unavailable",
 
                 qdrant: response.services.qdrant.status,
-
                 gemini: response.services.gemini.status,
-
                 checkedAt: response.checkedAt,
             });
-
         } catch (error) {
-            console.error("[Frontend] Health check failed:", error);
+            console.error(
+                "[Frontend] Health check failed:",
+                error
+            );
 
             setHealth({
                 backend: "unavailable",
@@ -64,16 +59,55 @@ export function useServiceHealth() {
     }, []);
 
     useEffect(() => {
-        // Check immediately when the application starts.
-        void refresh();
+        let active = true;
 
-        // Refresh service status every 60 seconds.
+        const check = async () => {
+            try {
+                const response = await getServiceHealth();
+
+                if (!active) return;
+
+                setHealth({
+                    backend: response.success
+                        ? response.status === "healthy"
+                            ? "connected"
+                            : "degraded"
+                        : "unavailable",
+
+                    qdrant: response.services.qdrant.status,
+                    gemini: response.services.gemini.status,
+                    checkedAt: response.checkedAt,
+                });
+            } catch (error) {
+                if (!active) return;
+
+                console.error(
+                    "[Frontend] Health check failed:",
+                    error
+                );
+
+                setHealth({
+                    backend: "unavailable",
+                    qdrant: "unknown",
+                    gemini: "unknown",
+                    checkedAt: null,
+                });
+            }
+        };
+
+        // Run initial check.
+        void check();
+
+        // Check again every minute.
         const interval = window.setInterval(() => {
-            void refresh();
+            void check();
         }, 60_000);
 
-        return () => window.clearInterval(interval);
-    }, [refresh]);
+        return () => {
+            active = false;
+            window.clearInterval(interval);
+        };
+    }, []);
 
     return {
         health,

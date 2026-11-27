@@ -1,5 +1,4 @@
-
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
     Prism as SyntaxHighlighter,
@@ -15,6 +14,38 @@ interface ChatMessageProps {
     role: "user" | "assistant";
     content: string;
 }
+
+const markdownComponents: Components = {
+    code({ className, children, ...props }) {
+        const match = /language-(\w+)/.exec(className || "");
+
+        if (match) {
+            return (
+                <SyntaxHighlighter
+                    style={oneDark}
+                    language={match[1]}
+                    PreTag="div"
+                    customStyle={{
+                        margin: "14px 0",
+                        borderRadius: "12px",
+                        border: "1px solid #293449",
+                        background: "#0b1220",
+                        fontSize: "12px",
+                        padding: "16px",
+                    }}
+                >
+                    {String(children).replace(/\n$/, "")}
+                </SyntaxHighlighter>
+            );
+        }
+
+        return (
+            <code className={className} {...props}>
+                {children}
+            </code>
+        );
+    },
+};
 
 export default function ChatMessage({
     role,
@@ -63,44 +94,7 @@ export default function ChatMessage({
                         <div className="markdown-content">
                             <ReactMarkdown
                                 remarkPlugins={[remarkGfm]}
-                                components={{
-                                    code({
-                                        inline,
-                                        className,
-                                        children,
-                                        ...props
-                                    }: any) {
-                                        const match = /language-(\w+)/.exec(
-                                            className || ""
-                                        );
-
-                                        return !inline && match ? (
-                                            <SyntaxHighlighter
-                                                style={oneDark}
-                                                language={match[1]}
-                                                PreTag="div"
-                                                customStyle={{
-                                                    margin: "14px 0",
-                                                    borderRadius: "12px",
-                                                    border: "1px solid #293449",
-                                                    background: "#0b1220",
-                                                    fontSize: "12px",
-                                                    padding: "16px",
-                                                }}
-                                                {...props}
-                                            >
-                                                {String(children).replace(/\n$/, "")}
-                                            </SyntaxHighlighter>
-                                        ) : (
-                                            <code
-                                                className={className}
-                                                {...props}
-                                            >
-                                                {children}
-                                            </code>
-                                        );
-                                    },
-                                }}
+                                components={markdownComponents}
                             >
                                 {content}
                             </ReactMarkdown>
