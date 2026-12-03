@@ -69,21 +69,11 @@ export default function UploadDialog({
         if (!files.length || uploading) return;
 
         try {
-            const result = await upload(files);
+            const outcome = await upload(files);
 
-            if (!result.length) {
-                throw new Error("No upload results were returned.");
-            }
+            const successfulUploads = outcome.successful;
 
-            const successfulUploads = result.filter(
-                (item) => item.documentId
-            );
-
-            if (!successfulUploads.length) {
-                throw new Error("No documents were uploaded successfully.");
-            }
-
-            // Add every uploaded document.
+            // Add only documents whose backend jobs completed.
             successfulUploads.forEach((uploaded) => {
                 addDocument({
                     id: uploaded.documentId,
@@ -97,18 +87,39 @@ export default function UploadDialog({
                 });
             });
 
-            // Select the first successfully uploaded document.
-            selectDocument(successfulUploads[0].documentId);
+            if (successfulUploads.length > 0) {
+                selectDocument(successfulUploads[0].documentId);
+
+                window.setTimeout(() => {
+                    void refresh().catch((refreshError) => {
+                        console.error(
+                            "Document refresh failed:",
+                            refreshError
+                        );
+                    });
+                }, 2500);
+            }
+
+            // Keep failed files in the dialog so they can be retried.
+            if (outcome.failed.length > 0) {
+                const failedNames = new Set(
+                    outcome.failed.map((item) => item.fileName)
+                );
+
+                setFiles((previous) =>
+                    previous.filter((file) =>
+                        failedNames.has(file.name)
+                    )
+                );
+
+                return;
+            }
+
+            if (successfulUploads.length === 0) {
+                throw new Error("No documents were processed successfully.");
+            }
 
             setFiles([]);
-
-            // Refresh document metadata after backend processing.
-            window.setTimeout(() => {
-                void refresh().catch((refreshError) => {
-                    console.error("Document refresh failed:", refreshError);
-                });
-            }, 2500);
-
             onClose();
 
         } catch (uploadError) {
