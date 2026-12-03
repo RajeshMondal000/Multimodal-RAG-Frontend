@@ -1,33 +1,38 @@
-export interface Chat {
+export interface GenerationInfo {
+    primaryProvider: "Gemini";
+    primaryModel: string;
 
-    id: string;
+    modelProvider: "Gemini" | "Groq";
+    modelUsed: string;
 
-    title: string;
+    fallbackUsed: boolean;
 
-    documentCount: number;
-
-    updatedAt: string;
-
-    selected: boolean;
-
+    fallbackReason?: {
+        httpStatus?: number;
+        providerStatus?: string;
+        message: string;
+    };
 }
 
+export interface Chat {
+    id: string;
+    title: string;
+    documentCount: number;
+    updatedAt: string;
+    selected: boolean;
+}
 
 export interface Message {
     role: "user" | "assistant";
     content: string;
+    generation?: GenerationInfo;
 }
 
 export interface ChatSession {
     id: string;
-
     documentId: string;
-
     title: string;
-
     messages: Message[];
-
     createdAt: string;
-
     updatedAt: string;
 }

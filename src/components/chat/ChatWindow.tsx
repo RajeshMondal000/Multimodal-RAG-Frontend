@@ -80,10 +80,13 @@ export default function ChatWindow() {
                 documentId,
                 useGeneralKnowledge
             );
-
             addMessage(chatId, {
                 role: "assistant",
                 content: response.answer,
+
+                generation: response.generation?.fallbackUsed
+                    ? response.generation
+                    : undefined,
             });
         } catch (error) {
             console.error(error);

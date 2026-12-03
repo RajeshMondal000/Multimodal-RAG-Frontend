@@ -1,6 +1,5 @@
 
 import {
-    BrainCircuit,
     PanelLeft,
     Sparkles,
 } from "lucide-react";
@@ -60,15 +59,14 @@ function ServicePill({
             </span>
 
             <span
-                className={`text-[10px] ${
-                    status === "connected"
-                        ? "text-emerald-400"
-                        : status === "unavailable"
-                            ? "text-red-400"
-                            : status === "degraded"
-                                ? "text-amber-400"
-                                : "text-slate-500"
-                }`}
+                className={`text-[10px] ${status === "connected"
+                    ? "text-emerald-400"
+                    : status === "unavailable"
+                        ? "text-red-400"
+                        : status === "degraded"
+                            ? "text-amber-400"
+                            : "text-slate-500"
+                    }`}
             >
                 {style.text}
             </span>
@@ -99,14 +97,17 @@ export default function Header({ onMenuClick }: HeaderProps) {
                     <PanelLeft size={19} />
                 </button>
 
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-400/20 bg-indigo-500/10 text-indigo-300">
-                    <BrainCircuit size={22} />
-                </div>
+                <img
+                    src="/logo.webp"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 shrink-0 object-contain"
+                />
 
                 <div className="min-w-0">
                     <h1 className="truncate text-[15px] font-semibold tracking-tight text-slate-100 sm:text-base">
                         Multimodal RAG
-                        <span className="ml-1.5 font-medium text-indigo-400">
+                        <span className="ml-1.5 font-bold text-indigo-400">
                             Assistant
                         </span>
                     </h1>
@@ -156,18 +157,16 @@ export default function Header({ onMenuClick }: HeaderProps) {
                         role="switch"
                         aria-checked={useGeneralKnowledge}
                         aria-label="Toggle general knowledge"
-                        className={`relative flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
-                            useGeneralKnowledge
-                                ? "border-indigo-400/40 bg-indigo-500"
-                                : "border-white/10 bg-slate-700"
-                        }`}
+                        className={`relative flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${useGeneralKnowledge
+                            ? "border-indigo-400/40 bg-indigo-500"
+                            : "border-white/10 bg-slate-700"
+                            }`}
                     >
                         <span
-                            className={`absolute h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                                useGeneralKnowledge
-                                    ? "translate-x-[23px]"
-                                    : "translate-x-1"
-                            }`}
+                            className={`absolute h-4 w-4 rounded-full bg-white shadow transition-transform ${useGeneralKnowledge
+                                ? "translate-x-[23px]"
+                                : "translate-x-1"
+                                }`}
                         />
                     </button>
 

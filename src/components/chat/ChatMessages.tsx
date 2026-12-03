@@ -1,11 +1,7 @@
-
 import ChatMessage from "./ChatMessage";
 import TypingIndicator from "./TypingIndicator";
 
-export interface Message {
-    role: "user" | "assistant";
-    content: string;
-}
+import type { Message } from "../../types/chat";
 
 interface Props {
     messages: Message[];
@@ -23,6 +19,7 @@ export default function ChatMessages({
                     key={`${index}-${message.role}`}
                     role={message.role}
                     content={message.content}
+                    generation={message.generation}
                 />
             ))}
 

@@ -1,4 +1,5 @@
-import api from "../libb/api.ts";
+import api from "../libb/api";
+import type { GenerationInfo } from "../types/chat";
 
 export interface ChatRequest {
     documentId: string;
@@ -17,6 +18,7 @@ export interface ChatResponse {
     documentId: string;
     question: string;
     answer: string;
+    generation: GenerationInfo;
     sources: ChatSource[];
 }
 
